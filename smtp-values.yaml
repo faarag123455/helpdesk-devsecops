@@ -1,0 +1,16 @@
+grafana:
+  grafana.ini:
+    smtp:
+      enabled: true
+      host: smtp.gmail.com:587
+      user: YOUR_GMAIL_ADDRESS
+      password: "$__env{GF_SMTP_PASSWORD}"
+      from_address: YOUR_GMAIL_ADDRESS
+      from_name: Grafana
+      startTLS_policy: MandatoryStartTLS
+  envValueFrom:
+    GF_SMTP_PASSWORD:
+      secretKeyRef:
+        name: grafana-smtp
+        key: password
+

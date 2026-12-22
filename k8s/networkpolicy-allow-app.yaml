@@ -1,0 +1,55 @@
+# 1) Regles de l'application
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-app
+  namespace: helpdesk
+spec:
+  podSelector:
+    matchLabels:
+      app: helpdesk-app
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - ports:                 # entree: port 5000 uniquement
+        - protocol: TCP
+          port: 5000
+  egress:
+    - to:                    # sortie: vers PostgreSQL uniquement
+        - podSelector:
+            matchLabels:
+              app: postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+    - to:                    # sortie: DNS du cluster
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+# 2) PostgreSQL n'accepte que l'application
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-postgres-from-app
+  namespace: helpdesk
+spec:
+  podSelector:
+    matchLabels:
+      app: postgres
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: helpdesk-app
+      ports:
+        - protocol: TCP
+          port: 5432

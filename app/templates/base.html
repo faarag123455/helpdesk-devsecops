@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}HelpDesk{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <nav class="site-nav">
+      <a class="brand" href="{{ url_for('hello') }}">
+        <span class="brand-mark">H</span>
+        <span>HelpDesk</span>
+      </a>
+      {% if current_user %}
+        <div class="nav-links">
+          <a href="{{ url_for('tickets') }}">Tickets</a>
+          <a class="nav-action" href="{{ url_for('new_ticket') }}">New ticket</a>
+          <a href="{{ url_for('search') }}">Search</a>
+          <a href="{{ url_for('admin_users') }}">Users</a>
+          <a href="{{ url_for('diagnostics') }}">Diagnostics</a>
+          <span class="user-chip">{{ current_user }}</span>
+          <form method="post" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="button button-ghost" type="submit">Log out</button>
+          </form>
+        </div>
+      {% else %}
+        <div class="nav-links">
+          <a href="{{ url_for('login') }}">Log in</a>
+          <a class="nav-action" href="{{ url_for('register') }}">Register</a>
+        </div>
+      {% endif %}
+    </nav>
+    <main class="page-shell">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <p class="flash {{ category }}">{{ message }}</p>
+        {% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

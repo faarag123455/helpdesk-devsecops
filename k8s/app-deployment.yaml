@@ -1,0 +1,121 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+  namespace: helpdesk
+  labels:
+    app: helpdesk-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: helpdesk-app
+  template:
+    metadata:
+      labels:
+        app: helpdesk-app
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 100
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: helpdesk-app:ai-soc-20261122
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          env:
+            - name: FLASK_HOST
+              value: "0.0.0.0"
+
+            - name: DB_HOST
+              value: postgres-service
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: helpdesk-secret
+                  key: DB_NAME
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: helpdesk-secret
+                  key: DB_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: helpdesk-secret
+                  key: DB_PASSWORD
+
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: helpdesk-secret
+                  key: SECRET_KEY
+            - name: API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: helpdesk-secret
+                  key: API_TOKEN
+
+            - name: GRAFANA_WEBHOOK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: helpdesk-secret
+                  key: GRAFANA_WEBHOOK_TOKEN
+            - name: GROQ_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: helpdesk-secret
+                  key: GROQ_API_KEY
+            - name: GROQ_MODEL
+              value: "openai/gpt-oss-120b"
+
+            - name: SMTP_HOST
+              value: "smtp.gmail.com"
+            - name: SMTP_PORT
+              value: "587"
+            - name: SMTP_USER
+              value: "firasbenhmida005@gmail.com"
+            - name: SMTP_FROM
+              value: "firasbenhmida005@gmail.com"
+            - name: SMTP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: helpdesk-smtp
+                  key: password
+            - name: SMTP_RECIPIENT
+              value: "firasbenhmida005@gmail.com"
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+
+          resources:
+            requests:
+              cpu: 250m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+
+          readinessProbe:
+            tcpSocket:
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+
+      volumes:
+        - name: tmp
+          emptyDir: {}

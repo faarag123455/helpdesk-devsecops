@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.env
+venv/
+.venv/
+.vscode/
+
+security-tests/exploit-report.json
+security-tests/exploit-report.md
+k8s/secret.yaml
+# Local testing and backups
+cookies.txt
+login.html
+*.db
+*.db.backup

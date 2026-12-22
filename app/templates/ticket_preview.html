@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Preview ticket - HelpDesk{% endblock %}
+{% block content %}
+<div class="narrow-layout">
+  <a class="back-link" href="{{ url_for('ticket_detail', ticket_id=ticket.id) }}">← Back to ticket</a>
+  <p class="eyebrow">CUSTOM PREVIEW</p>
+  <h1>Preview ticket</h1>
+  <form class="card form-card" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="button button-primary" type="submit">Generate preview</button>
+  </form>
+  {% if rendered_output %}
+    <section class="card form-card">
+      <h2>Rendered output</h2>
+      <div>{{ rendered_output }}</div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

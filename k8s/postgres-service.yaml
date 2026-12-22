@@ -1,0 +1,13 @@
+# ClusterIP: la base n'est joignable qu'a l'interieur du cluster
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-service
+  namespace: helpdesk
+spec:
+  type: ClusterIP
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
